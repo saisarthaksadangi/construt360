@@ -1,0 +1,11 @@
+import { randomUUID } from "node:crypto";
+import { z } from "zod";
+import { resolveSecurityContext } from "@/server/auth/context";
+import { requireAuth, requirePermission } from "@/server/auth/guards";
+import { createRouteHandler } from "@/server/core/http/route-handler";
+import { jsonCreated, jsonOk } from "@/server/core/response/api-response";
+import { db } from "@/server/db/client";
+import { resolveFilter } from "@/server/modules/analytics/analytics";
+const Report=z.object({id:z.string().uuid().optional(),name:z.string().trim().min(2).max(100),category:z.enum(["COMPANY","PROJECT","ATTENDANCE","LABOUR_COST","INVENTORY","PROCUREMENT","FINANCE","EQUIPMENT","SAFETY","QUALITY"]),from:z.string().date().optional(),to:z.string().date().optional(),projectIds:z.array(z.string().uuid()).default([]),siteIds:z.array(z.string().uuid()).default([]),departmentIds:z.array(z.string().uuid()).default([]),groupBy:z.enum(["PROJECT","SITE","DEPARTMENT","CATEGORY","DATE"]).default("PROJECT"),format:z.enum(["CSV","JSON"]).default("CSV").optional()});
+export const GET=createRouteHandler(async(req,{requestId})=>{const ctx=await resolveSecurityContext(req);requireAuth(ctx);requirePermission(ctx,"View","analytics");const reports=[...db.getStore().savedReports.values()].filter((x:any)=>x.companyId===ctx.companyId&&(x.ownerUserId===ctx.user.id||ctx.permissions.has("analytics:manage")));return jsonOk(reports,undefined,undefined,requestId);});
+export const POST=createRouteHandler(async(req,{requestId})=>{const ctx=await resolveSecurityContext(req);requireAuth(ctx);requirePermission(ctx,"Create","analytics");const input=Report.parse(await req.json());const {store}=resolveFilter(ctx,{projectIds:input.projectIds,siteIds:input.siteIds});const id=input.id||randomUUID();const record={...input,id,companyId:ctx.companyId,ownerUserId:ctx.user.id,updatedAt:new Date().toISOString()};store.savedReports.set(id,record);return jsonCreated(record,undefined,requestId);});

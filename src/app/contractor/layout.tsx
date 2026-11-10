@@ -1,0 +1,2 @@
+import {redirect} from "next/navigation";import {getPageSession} from "@/server/auth/page-session";import AppShell from "@/components/app/app-shell";
+export default async function ContractorLayout({children}:{children:React.ReactNode}){const session=await getPageSession();if(!session)redirect("/login?next=/contractor/dashboard");if(!session.roleSlugs.includes("contractor"))redirect("/access-denied");return <>{children}</>;}

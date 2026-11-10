@@ -1,0 +1,2 @@
+import {redirect} from "next/navigation";import {getPageSession} from "@/server/auth/page-session";import AppShell from "@/components/app/app-shell";
+export default async function SuperAdminLayout({children}:{children:React.ReactNode}){const session=await getPageSession();if(!session)redirect("/login?next=/super-admin/dashboard");if(!session.roleSlugs.includes("super_admin"))redirect("/access-denied");return <>{children}</>;}

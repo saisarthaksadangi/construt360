@@ -1,0 +1,16 @@
+export const demoAccounts = [
+  { role: "Super Admin", email: "superadmin@construct360.demo", name: "Aarav Malhotra", description: "Platform overview and system activity." },
+  { role: "Company Owner", email: "owner@construct360.demo", name: "Meera Rao", description: "Company-wide delivery and business performance." },
+  { role: "Company Admin", email: "admin@construct360.demo", name: "Kabir Shah", description: "Company operations, people and permissions." },
+  { role: "HR Manager", email: "hr@construct360.demo", name: "Anika Iyer", description: "People, attendance and leave workflows." },
+  { role: "Finance Manager", email: "finance@construct360.demo", name: "Dev Patel", description: "Project finance and commercial reporting." },
+  { role: "Project Manager", email: "projectmanager@construct360.demo", name: "Rohan Das", description: "Assigned project delivery and progress." },
+  { role: "Site Engineer", email: "engineer@construct360.demo", name: "Ishita Kulkarni", description: "Site reports, inspections and materials." },
+  { role: "Site Supervisor", email: "supervisor@construct360.demo", name: "Arjun Nair", description: "Daily site coordination and workforce." },
+  { role: "Storekeeper", email: "storekeeper@construct360.demo", name: "Nisha Verma", description: "Warehouse stock and material movements." },
+  { role: "Purchase Manager", email: "purchase@construct360.demo", name: "Vikram Joshi", description: "Suppliers, requisitions and purchase orders." },
+  { role: "Safety Officer", email: "safety@construct360.demo", name: "Tara Menon", description: "Safety inspections and corrective actions." },
+  { role: "Contractor", email: "contractor@construct360.demo", name: "Sanjay Rao", description: "Assigned contract and project records." },
+  { role: "Employee", email: "employee@construct360.demo", name: "Neha Kumar", description: "Personal attendance, leave and profile." },
+  { role: "Client", email: "client@construct360.demo", name: "Aditya Sen", description: "Shared project updates and milestones." },
+] as const;
