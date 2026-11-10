@@ -8,6 +8,7 @@ import { UnauthorizedError, TenantAccessDeniedError, ForbiddenError } from "../c
 import { ErrorCodes } from "../core/errors/error-codes";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "../core/security/tokens";
 import { db } from "../db/client";
+import { isDemoAccountEmail } from "./demo-access";
 import type { DbRole, DbUser, DbUserSession } from "../db/types";
 
 export interface UserRoleAssignment {
@@ -64,6 +65,7 @@ export async function resolveSecurityContext(req: NextRequest): Promise<Security
   if (!user || !user.isActive) {
     throw new UnauthorizedError("User account is inactive or decommissioned", ErrorCodes.ACCOUNT_INACTIVE);
   }
+  const isDemoAccount = isDemoAccountEmail(user.email);
 
   // 5. Determine Active Tenant (Company Context)
   // Check explicit tenant header 'x-company-id', fallback to user's default company membership
@@ -81,7 +83,7 @@ export async function resolveSecurityContext(req: NextRequest): Promise<Security
   if (requestedCompanyId) {
     const hasMembership = userMemberships.some((m) => m.companyId === requestedCompanyId);
     // SuperAdmin can access any active company
-    const isGlobalSuperAdmin = Array.from(store.userRoles.values()).some(
+    const isGlobalSuperAdmin = !isDemoAccount && Array.from(store.userRoles.values()).some(
       (ur) => ur.userId === user.id && store.roles.get(ur.roleId)?.slug === "super_admin"
     );
 
@@ -108,7 +110,7 @@ export async function resolveSecurityContext(req: NextRequest): Promise<Security
     const role = store.roles.get(ur.roleId);
     if (!role) continue;
 
-    if (role.slug === "super_admin") {
+    if (role.slug === "super_admin" && !isDemoAccount) {
       isSuperAdmin = true;
     }
 

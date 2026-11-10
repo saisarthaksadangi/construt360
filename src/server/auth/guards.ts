@@ -5,6 +5,7 @@
 
 import { ForbiddenError, PermissionDeniedError, TenantAccessDeniedError } from "../core/errors/app-error";
 import type { SecurityContext } from "./context";
+import { isDemoAccountEmail } from "./demo-access";
 
 export type PermissionAction = "View" | "Create" | "Update" | "Delete" | "Approve" | "Export" | "Manage";
 
@@ -15,7 +16,7 @@ export function requireAuth(ctx: SecurityContext): void {
 }
 
 export function requireTenant(ctx: SecurityContext, targetCompanyId: string): void {
-  if (ctx.isSuperAdmin) return;
+  if (ctx.isSuperAdmin && !isDemoAccountEmail(ctx.user.email)) return;
 
   if (ctx.companyId !== targetCompanyId) {
     throw new TenantAccessDeniedError(targetCompanyId);
@@ -37,6 +38,9 @@ export function requirePermission(
   resource: string,
   scope?: { projectId?: string }
 ): void {
+  if (isDemoAccountEmail(ctx.user.email) && action !== "View" && action !== "Export") {
+    throw new PermissionDeniedError(action, resource);
+  }
   if (ctx.isSuperAdmin) return;
 
   const normalizedAction = action.toLowerCase();
