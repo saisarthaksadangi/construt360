@@ -14,10 +14,10 @@
     "test": "DEMO_DEFAULT_PASSWORD=Construct360#Secure2026 node --loader ./scripts/test-loader.mjs --test tests/*.test.ts",
     "test:unit": "DEMO_DEFAULT_PASSWORD=Construct360#Secure2026 node --loader ./scripts/test-loader.mjs --test tests/*.test.ts",
     "test:e2e": "playwright test",
-    "prisma:seed": "node --loader ts-node/esm prisma/seed.ts"
+    "prisma:seed": "node prisma/seed.mjs"
   },
   "prisma": {
-    "seed": "node --loader ts-node/esm prisma/seed.ts"
+    "seed": "node prisma/seed.mjs"
   },
   "dependencies": {
     "@next/swc-wasm-nodejs": "^16.4.5",

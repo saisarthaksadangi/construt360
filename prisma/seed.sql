@@ -41,13 +41,13 @@ VALUES
 -- password_hash uses the application's scrypt format for the documented development seed password.
 INSERT INTO users (id, email, phone_number, password_hash, full_name, is_email_verified)
 VALUES
-    ('u0000001-0000-0000-0000-000000000001', 'superadmin@construct360.internal', '+919876543210', 'scrypt:N=16384,r=8,p=1$63333630736565642d70617373776f726421$f072251ce7080f9c9b4a1c0da6395b211692a8fc07aa5d75360fd064cdcf71683bfd02b50ec56e2b4dba8fcca84d09f11c7ac42fab9dcf9f8eb80755dc5588cd', 'Antigravity SuperAdmin', true),
-    ('u0000002-0000-0000-0000-000000000002', 'rajesh.menon@apexinfra.com', '+919876500001', 'scrypt:N=16384,r=8,p=1$63333630736565642d70617373776f726421$f072251ce7080f9c9b4a1c0da6395b211692a8fc07aa5d75360fd064cdcf71683bfd02b50ec56e2b4dba8fcca84d09f11c7ac42fab9dcf9f8eb80755dc5588cd', 'Rajesh Menon (VP Operations)', true),
-    ('u0000003-0000-0000-0000-000000000003', 'suresh.kumar@apexinfra.com', '+919876500002', 'scrypt:N=16384,r=8,p=1$63333630736565642d70617373776f726421$f072251ce7080f9c9b4a1c0da6395b211692a8fc07aa5d75360fd064cdcf71683bfd02b50ec56e2b4dba8fcca84d09f11c7ac42fab9dcf9f8eb80755dc5588cd', 'Suresh Kumar (Project Manager)', true),
-    ('u0000004-0000-0000-0000-000000000004', 'vikram.singh@apexinfra.com', '+919876500003', 'scrypt:N=16384,r=8,p=1$63333630736565642d70617373776f726421$f072251ce7080f9c9b4a1c0da6395b211692a8fc07aa5d75360fd064cdcf71683bfd02b50ec56e2b4dba8fcca84d09f11c7ac42fab9dcf9f8eb80755dc5588cd', 'Vikram Singh (Senior Site Engineer)', true),
-    ('u0000005-0000-0000-0000-000000000005', 'ananya.deshmukh@apexinfra.com', '+919876500004', 'scrypt:N=16384,r=8,p=1$63333630736565642d70617373776f726421$f072251ce7080f9c9b4a1c0da6395b211692a8fc07aa5d75360fd064cdcf71683bfd02b50ec56e2b4dba8fcca84d09f11c7ac42fab9dcf9f8eb80755dc5588cd', 'Ananya Deshmukh (Storekeeper)', true),
-    ('u0000006-0000-0000-0000-000000000006', 'arun.patil@apexinfra.com', '+919876500005', 'scrypt:N=16384,r=8,p=1$63333630736565642d70617373776f726421$f072251ce7080f9c9b4a1c0da6395b211692a8fc07aa5d75360fd064cdcf71683bfd02b50ec56e2b4dba8fcca84d09f11c7ac42fab9dcf9f8eb80755dc5588cd', 'Arun Patil (Safety Officer)', true),
-    ('u0000007-0000-0000-0000-000000000007', 'priya.nair@apexinfra.com', '+919876500006', 'scrypt:N=16384,r=8,p=1$63333630736565642d70617373776f726421$f072251ce7080f9c9b4a1c0da6395b211692a8fc07aa5d75360fd064cdcf71683bfd02b50ec56e2b4dba8fcca84d09f11c7ac42fab9dcf9f8eb80755dc5588cd', 'Priya Nair (HR & Payroll Manager)', true);
+    ('u0000001-0000-0000-0000-000000000001', 'superadmin@construct360.internal', '+919876543210', '__DEMO_PASSWORD_HASH__', 'Antigravity SuperAdmin', true),
+    ('u0000002-0000-0000-0000-000000000002', 'rajesh.menon@apexinfra.com', '+919876500001', '__DEMO_PASSWORD_HASH__', 'Rajesh Menon (VP Operations)', true),
+    ('u0000003-0000-0000-0000-000000000003', 'suresh.kumar@apexinfra.com', '+919876500002', '__DEMO_PASSWORD_HASH__', 'Suresh Kumar (Project Manager)', true),
+    ('u0000004-0000-0000-0000-000000000004', 'vikram.singh@apexinfra.com', '+919876500003', '__DEMO_PASSWORD_HASH__', 'Vikram Singh (Senior Site Engineer)', true),
+    ('u0000005-0000-0000-0000-000000000005', 'ananya.deshmukh@apexinfra.com', '+919876500004', '__DEMO_PASSWORD_HASH__', 'Ananya Deshmukh (Storekeeper)', true),
+    ('u0000006-0000-0000-0000-000000000006', 'arun.patil@apexinfra.com', '+919876500005', '__DEMO_PASSWORD_HASH__', 'Arun Patil (Safety Officer)', true),
+    ('u0000007-0000-0000-0000-000000000007', 'priya.nair@apexinfra.com', '+919876500006', '__DEMO_PASSWORD_HASH__', 'Priya Nair (HR & Payroll Manager)', true);
 
 INSERT INTO user_company_memberships (user_id, company_id, default_branch_id, is_default)
 VALUES 
