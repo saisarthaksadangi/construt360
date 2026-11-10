@@ -43,10 +43,10 @@ export function createRouteHandler<TParams = Record<string, string | string[] | 
       }
 
       const isMutation = !["GET", "HEAD", "OPTIONS"].includes(req.method.toUpperCase());
-      const isLogout = req.nextUrl.pathname === "/api/v1/auth/logout" && req.method.toUpperCase() === "POST";
+      const isDemoSessionAction = req.method.toUpperCase() === "POST" && ["/api/v1/auth/logout", "/api/v1/auth/demo-login"].includes(req.nextUrl.pathname);
       const bearer = req.headers.get("authorization");
       const sessionToken = req.cookies.get(SESSION_COOKIE_NAME)?.value || (bearer?.startsWith("Bearer ") ? bearer.slice(7) : undefined);
-      if (isMutation && !isLogout && isReadOnlyDemoSessionToken(sessionToken)) {
+      if (isMutation && !isDemoSessionAction && isReadOnlyDemoSessionToken(sessionToken)) {
         throw new PermissionDeniedError("Write", "read-only demo account");
       }
 

@@ -3,7 +3,7 @@
 // High-Fidelity Multi-Tenant Repository Storage with Transactional Support
 // ==============================================================================
 
-import { randomBytes, randomUUID, scryptSync } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { demoAccounts } from "@/shared/demo-accounts";
 import type {
   DbAttendanceApproval,
@@ -308,14 +308,7 @@ export class DataStore {
     // Production requests must use a durable database adapter rather than seeded process memory.
     if (process.env.NODE_ENV === "production") return;
 
-    const demoPassword = process.env.DEMO_DEFAULT_PASSWORD;
-    const seedPasswordHash = demoPassword && demoPassword.length >= 12
-      ? (() => {
-          const salt = randomBytes(16);
-          const key = scryptSync(demoPassword, salt, 64, { N: 16384, r: 8, p: 1, maxmem: 32 * 1024 * 1024 });
-          return `scrypt:N=16384,r=8,p=1$${salt.toString("hex")}$${key.toString("hex")}`;
-        })()
-      : "disabled:configure-DEMO_DEFAULT_PASSWORD";
+    const seedPasswordHash = "disabled:seed-password-is-not-configured";
 
     const now = new Date();
 
@@ -332,7 +325,7 @@ export class DataStore {
       phone: "+918041234567",
       website: "https://apexinfra.com",
       timezone: "Asia/Kolkata",
-      settings: { retentionRatePercent: 5.0 },
+      settings: { retentionRatePercent: 5.0, demoTenant: true },
       isActive: true,
       createdAt: now,
       updatedAt: now,
@@ -714,7 +707,7 @@ export class DataStore {
         id: `d0000000-0000-0000-0000-${String(index + 1).padStart(12, "0")}`,
         email: account.email,
         phoneNumber: `+919900000${String(index + 1).padStart(3, "0")}`,
-        passwordHash: seedPasswordHash,
+        passwordHash: `disabled:demo-quick-login-only:${randomUUID()}`,
         fullName: account.name,
         isActive: true,
         isEmailVerified: true,

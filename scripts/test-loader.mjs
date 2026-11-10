@@ -5,7 +5,7 @@ import { join } from "node:path";
 import ts from "typescript";
 
 // Test-only seed credential. Production and developer credentials come from environment configuration.
-process.env.DEMO_DEFAULT_PASSWORD ??= "Construct360#Secure2026";
+process.env.NODE_ENV ??= "test";
 
 export async function resolve(specifier, context, defaultResolve) {
   if (specifier === "server-only") return { url: "data:text/javascript,", shortCircuit: true };

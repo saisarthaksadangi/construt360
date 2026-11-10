@@ -24,7 +24,6 @@ export default defineConfig({
         timeout: 120_000,
         env: {
           SESSION_SECRET: "playwright-only-secret-change-me-32-chars",
-          DEMO_DEFAULT_PASSWORD: process.env.DEMO_DEFAULT_PASSWORD || "Construct360#Secure2026",
           DEMO_MODE: "true",
           DEMO_PUBLIC_LOGIN: "true",
         },

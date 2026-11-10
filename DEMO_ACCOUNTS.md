@@ -1,6 +1,6 @@
 # Demo accounts
 
-The local in-memory demo seed defines the following 14 roles. All use the same password from `DEMO_DEFAULT_PASSWORD`:
+The local demo seed defines these fictional role identities:
 
 - `superadmin@construct360.demo` — Super Admin
 - `owner@construct360.demo` — Company Owner
@@ -17,6 +17,6 @@ The local in-memory demo seed defines the following 14 roles. All use the same p
 - `employee@construct360.demo` — Employee
 - `client@construct360.demo` — Client
 
-Set `DEMO_DEFAULT_PASSWORD` to a unique value of at least 12 characters in `.env.local`. Never reuse it for real users. The test runner has a test-only fixture password. The login page's role selector is available only when `DEMO_MODE=true` and `DEMO_PUBLIC_LOGIN=true`, and authenticates using the regular login endpoint. The endpoint is disabled in production because the current runtime store is not durable across serverless instances.
+There is no shared demo password. The login page offers quick sign-in buttons when `DEMO_MODE=true` and `DEMO_PUBLIC_LOGIN=true`. Quick sign-in creates a short-lived normal session for the selected demo account; server-side authorization makes demo accounts read-only and restricts them to their assigned demo tenant.
 
-These are fictional local-demo identities. A deployable public demo requires the same accounts and roles to be seeded into a dedicated persistent demo database; this is not yet wired because the application runtime still uses process memory.
+Quick demo sign-in is currently limited to non-production environments because runtime authentication and demo records have not yet been connected to Neon. Production demo accounts are not seeded or available.

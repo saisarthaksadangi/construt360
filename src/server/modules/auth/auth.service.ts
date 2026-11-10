@@ -3,7 +3,7 @@
 // Core Security Workflows: Login, MFA, Password Resets & Invitations
 // ==============================================================================
 
-import { BadRequestError, UnauthorizedError } from "../../core/errors/app-error";
+import { BadRequestError, ForbiddenError, UnauthorizedError } from "../../core/errors/app-error";
 import { ErrorCodes } from "../../core/errors/error-codes";
 import { generateMfaSecret, getMfaOtpAuthUri, verifyTotpCode } from "../../core/security/mfa";
 import { hashPassword, verifyPassword } from "../../core/security/password";
@@ -16,6 +16,7 @@ import {
   signSessionToken,
 } from "../../core/security/tokens";
 import { db } from "../../db/client";
+import { demoAccounts } from "../../../shared/demo-accounts";
 import { auditService } from "../audit/audit.service";
 import { authRepository, type AuthRepository } from "./auth.repository";
 import type {
@@ -150,6 +151,33 @@ export class AuthService {
         mfaEnabled: user.mfaEnabled,
       },
       cookieConfig,
+    };
+  }
+
+  public async quickDemoLogin(email: string, meta?: RequestMeta): Promise<AuthSessionResult> {
+    if (process.env.NODE_ENV === "production" || process.env.DEMO_MODE !== "true" || process.env.DEMO_PUBLIC_LOGIN !== "true") {
+      throw new ForbiddenError("Quick demo login is available only in an explicitly enabled isolated demo environment.");
+    }
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!demoAccounts.some((account) => account.email === normalizedEmail)) throw new UnauthorizedError("Demo account not found", ErrorCodes.INVALID_CREDENTIALS);
+    rateLimiter.enforce(`demo_login_${meta?.ipAddress || "global"}`, 10, 60_000, "Too many demo sign-ins. Please wait a minute.");
+    const user = await this.repo.findUserByEmail(normalizedEmail);
+    if (!user || !user.isActive) throw new UnauthorizedError("Demo account is unavailable", ErrorCodes.INVALID_CREDENTIALS);
+    const membership = await this.repo.getUserDefaultCompany(user.id);
+    if (!membership || !membership.isActive) throw new UnauthorizedError("Demo account is not assigned to its demo company", ErrorCodes.INVALID_CREDENTIALS);
+    const store = db.getStore();
+    if (store.companies.get(membership.companyId)?.settings.demoTenant !== true) throw new UnauthorizedError("Demo account is not assigned to the isolated demo tenant", ErrorCodes.INVALID_CREDENTIALS);
+    if ([...store.memberships.values()].some((item) => item.userId === user.id && item.isActive && item.companyId !== membership.companyId)) throw new UnauthorizedError("Demo accounts cannot be associated with real company tenants", ErrorCodes.INVALID_CREDENTIALS);
+    const rawSessionToken = generateRandomToken(32);
+    const session = await this.repo.createSession(user.id, hashOpaqueToken(rawSessionToken), new Date(Date.now() + 2 * 60 * 60 * 1000), meta?.ipAddress, meta?.userAgent);
+    user.lastLoginAt = new Date();
+    user.lastLoginIp = meta?.ipAddress;
+    await this.repo.updateUser(user);
+    await auditService.logEvent({ companyId: membership.companyId, actorUserId: user.id, action: "DEMO_QUICK_LOGIN", tableName: "user_sessions", recordId: session.id, ipAddress: meta?.ipAddress, userAgent: meta?.userAgent });
+    return {
+      mfaRequired: false,
+      user: { id: user.id, email: user.email, fullName: user.fullName, companyId: membership.companyId, mfaEnabled: false },
+      cookieConfig: createSessionCookieConfig(signSessionToken(session.id), 2 * 60 * 60),
     };
   }
 

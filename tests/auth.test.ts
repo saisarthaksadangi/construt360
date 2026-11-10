@@ -67,6 +67,7 @@ test("Rate Limiter Enforces Maximum Request Thresholds", () => {
 test("Login Flow - Standard User Authentication", async () => {
   dataStore.reset();
   rateLimiter.clear();
+  dataStore.users.get("u0000003-0000-0000-0000-000000000003")!.passwordHash = await hashPassword("Construct360#Secure2026");
 
   // Project Manager without MFA: suresh.kumar@apexinfra.com
   const loginRes = await authService.login({
@@ -102,6 +103,7 @@ test("Login Flow - Bad Password Rejection", async () => {
 test("Login Flow - MFA Protected User Requires Valid Code", async () => {
   dataStore.reset();
   rateLimiter.clear();
+  dataStore.users.get("u0000002-0000-0000-0000-000000000002")!.passwordHash = await hashPassword("Construct360#Secure2026");
 
   // Rajesh Menon has MFA enabled with secret: JBSWY3DPEHPK3PXP
   const challengeRes = await authService.login({

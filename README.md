@@ -5,9 +5,9 @@ Construction project, workforce, site operations, inventory, procurement, financ
 ## Local setup
 
 1. Use Node.js 20.9 or newer and run `npm ci`.
-2. Copy `.env.example` to `.env.local`; set `SESSION_SECRET` and `DEMO_DEFAULT_PASSWORD` to unique local values.
+2. Copy `.env.example` to `.env.local`; set `SESSION_SECRET` to a unique local value.
 3. Run `npm run dev` and open `http://localhost:3000`.
-4. For the public demo role picker, set `DEMO_MODE=true` and `DEMO_PUBLIC_LOGIN=true` only in an isolated demo environment. All quick sign-ins use the normal authentication endpoint.
+4. For the quick demo sign-in buttons, set `DEMO_MODE=true` and `DEMO_PUBLIC_LOGIN=true` only in an isolated, non-production demo environment. Demo identities use the normal server-side session flow and are read-only.
 
 ## Checks
 
