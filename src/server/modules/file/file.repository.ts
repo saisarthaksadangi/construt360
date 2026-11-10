@@ -10,6 +10,13 @@ import type { DbDocument, DbDocumentVersion } from "../../db/types";
 import type { InitiateUploadInput, QueryDocumentsParams } from "./file.types";
 
 export class FileRepository {
+  public async deleteDocument(id: string): Promise<void> {
+    const store = db.getStore();
+    store.documents.delete(id);
+    for (const [versionId, version] of store.documentVersions) if (version.documentId === id) store.documentVersions.delete(versionId);
+    for (const [downloadId, event] of store.documentDownloads) if (event.documentId === id) store.documentDownloads.delete(downloadId);
+  }
+
   public async create(
     companyId: string,
     storageKey: string,

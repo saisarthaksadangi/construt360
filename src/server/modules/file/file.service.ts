@@ -11,7 +11,7 @@ import { fileRepository, type FileRepository } from "./file.repository";
 import { defaultStorageProvider, type StorageProvider } from "./file.storage";
 import type { CreateVersionInput, InitiateUploadInput, QueryDocumentsParams } from "./file.types";
 
-type DocAction = "View" | "Create" | "Update" | "Approve" | "Export";
+type DocAction = "View" | "Create" | "Update" | "Approve" | "Export" | "Delete";
 
 export class FileService {
   constructor(private readonly repo: FileRepository = fileRepository, private readonly storage: StorageProvider = defaultStorageProvider) {}
@@ -59,7 +59,7 @@ export class FileService {
     this.requireDocumentPermission(ctx, "Create", input.projectId);
     if (input.projectId && !ctx.isSuperAdmin && !ctx.roles.some((r) => !r.projectId || r.projectId === input.projectId)) throw new PermissionDeniedError("Create", "documents");
     const targetKey = `companies/${companyId}/documents/${randomUUID()}`;
-    const ticket = await this.storage.generateUploadUrl(targetKey, input.mimeType, input.checksumSha256);
+    const ticket = await this.storage.generateUploadUrl(targetKey, input.mimeType, input.checksumSha256, input.fileSizeBytes);
     const document = await this.repo.create(companyId, ticket.storageKey, ctx.user.id, input);
     await auditService.logEvent({ companyId, actorUserId: ctx.user.id, action: "INITIATE_DOCUMENT_UPLOAD", tableName: "documents", recordId: document.id, newData: { documentCode: document.documentCode, fileName: document.fileName, fileSizeBytes: document.fileSizeBytes, category: document.category, projectId: document.projectId, siteId: document.siteId } });
     return { document, uploadUrl: ticket.uploadUrl, requiredHeaders: ticket.requiredHeaders };
@@ -77,7 +77,7 @@ export class FileService {
     const doc = await this.getDocument(id, companyId, ctx);
     if (doc.uploadStatus === "READY") return doc;
     if (doc.uploadedById !== ctx.user.id) this.requireDocumentPermission(ctx, "Update", await this.resolveProjectId(doc));
-    const actual = await this.storage.inspectObject(doc.storageKey);
+    const actual = await this.storage.inspectObject(doc.storageKey, doc.mimeType);
     if (!actual) throw new BadRequestError("The uploaded object was not found in private object storage");
     if (actual.fileSizeBytes !== doc.fileSizeBytes || actual.mimeType !== doc.mimeType || actual.checksumSha256?.toLowerCase() !== doc.checksumSha256.toLowerCase()) {
       await this.storage.deleteObject(doc.storageKey);
@@ -128,7 +128,7 @@ export class FileService {
       if (!selected) throw new NotFoundError("Document version", String(versionNumber));
       storageKey = selected.storageKey; fileName = selected.fileName; mimeType = selected.mimeType || doc.mimeType; version = selected.versionNumber;
     }
-    const downloadUrl = await this.storage.generateDownloadUrl(storageKey, 300, inline ? "inline" : "attachment");
+    const downloadUrl = await this.storage.generateDownloadUrl(storageKey, 300, inline ? "inline" : "attachment", fileName, mimeType);
     const store = db.getStore(); const downloadId = randomUUID(); store.documentDownloads.set(downloadId, { id: downloadId, companyId, documentId: id, versionNumber: version, userId: ctx.user.id, downloadedAt: new Date() });
     await auditService.logEvent({ companyId, actorUserId: ctx.user.id, action: "DOWNLOAD_DOCUMENT", tableName: "documents", recordId: doc.id, newData: { versionNumber: version, fileName } });
     return { downloadUrl, fileName, mimeType, versionNumber: version };
@@ -160,6 +160,16 @@ export class FileService {
   public async listVersions(id: string, companyId: string, ctx: SecurityContext) {
     await this.getDocument(id, companyId, ctx); return this.repo.findVersions(id);
   }
+  public async deleteDocument(id: string, companyId: string, ctx: SecurityContext) {
+    const doc = await this.getDocument(id, companyId, ctx);
+    this.requireDocumentPermission(ctx, "Delete", await this.resolveProjectId(doc));
+    const versions = await this.repo.findVersions(id);
+    const keys = [...new Set([doc.storageKey, ...versions.map((version) => version.storageKey)])];
+    for (const key of keys) await this.storage.deleteObject(key);
+    await this.repo.deleteDocument(id);
+    await auditService.logEvent({ companyId, actorUserId: ctx.user.id, action: "DELETE_DOCUMENT", tableName: "documents", recordId: id, oldData: { documentCode: doc.documentCode, fileName: doc.fileName, versionCount: versions.length } });
+    return { id, deleted: true };
+  }
   public async listDownloads(id: string, companyId: string, ctx: SecurityContext) {
     const doc = await this.getDocument(id, companyId, ctx); this.requireDocumentPermission(ctx, "Update", await this.resolveProjectId(doc));
     const store = db.getStore();
@@ -171,7 +181,7 @@ export class FileService {
     if (doc.archivedAt) throw new BadRequestError("Archived documents cannot receive new versions");
     if (input.mimeType !== doc.mimeType) throw new BadRequestError("A new version must use the same file type");
     const key = `companies/${companyId}/documents/${randomUUID()}`;
-    const ticket = await this.storage.generateUploadUrl(key, input.mimeType, input.checksumSha256);
+    const ticket = await this.storage.generateUploadUrl(key, input.mimeType, input.checksumSha256, input.fileSizeBytes);
     const version = await this.repo.addVersion(doc, ticket.storageKey, input.fileName, input.fileSizeBytes, input.checksumSha256, input.changeSummary, ctx.user.id, input.mimeType);
     await auditService.logEvent({ companyId, actorUserId: ctx.user.id, action: "INITIATE_DOCUMENT_VERSION", tableName: "document_versions", recordId: version.id, newData: { documentId, versionNumber: version.versionNumber, fileName: version.fileName } });
     return { version, uploadUrl: ticket.uploadUrl, requiredHeaders: ticket.requiredHeaders };
@@ -179,7 +189,7 @@ export class FileService {
   public async completeVersion(documentId: string, versionId: string, companyId: string, ctx: SecurityContext) {
     const doc = await this.getDocument(documentId, companyId, ctx); const version = (await this.repo.findVersions(documentId)).find((v) => v.id === versionId);
     if (!version || version.uploadStatus !== "PENDING_UPLOAD") throw new NotFoundError("Pending document version", versionId);
-    const actual = await this.storage.inspectObject(version.storageKey);
+    const actual = await this.storage.inspectObject(version.storageKey, version.mimeType || doc.mimeType);
     if (!actual || actual.fileSizeBytes !== version.fileSizeBytes || actual.mimeType !== (version.mimeType || doc.mimeType) || actual.checksumSha256?.toLowerCase() !== version.checksumSha256.toLowerCase()) {
       if (actual) await this.storage.deleteObject(version.storageKey);
       throw new BadRequestError("Uploaded version did not match declared size, type, and SHA-256 checksum; the object was removed");

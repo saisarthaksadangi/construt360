@@ -8,6 +8,7 @@ import ts from "typescript";
 process.env.DEMO_DEFAULT_PASSWORD ??= "Construct360#Secure2026";
 
 export async function resolve(specifier, context, defaultResolve) {
+  if (specifier === "server-only") return { url: "data:text/javascript,", shortCircuit: true };
   let candidate = null;
 
   if (specifier.startsWith("@/")) {

@@ -28,3 +28,8 @@ export const PATCH = routeHandler<RouteParams>(async (req, { params, requestId }
   const document = await fileService.updateMetadata(params.id, ctx.companyId, ctx, updates);
   return ok(document, undefined, undefined, requestId);
 });
+
+export const DELETE = routeHandler<RouteParams>(async (req, { params, requestId }) => {
+  const ctx = await resolveSecurityContext(req);
+  return ok(await fileService.deleteDocument(params.id, ctx.companyId, ctx), undefined, undefined, requestId);
+});
